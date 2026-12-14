@@ -25,13 +25,20 @@ jobs:
       - name: Instalar Sherlock
         run: pip install --upgrade sherlock-project
 
-      - name: Rodar Sherlock
+      - name: Rodar Sherlock e salvar resultado
         env:
           USERNAME: ${{ inputs.username }}
+          NO_COLOR: "1"
+          TERM: dumb
         run: |
-          sherlock "$USERNAME" --timeout 10 --print-found --output resultado-sherlock.txt || true
-          echo "----- RESULTADO -----"
-          cat resultado-sherlock.txt || echo "Nenhum resultado encontrado."
+          : > resultado-sherlock.txt
+          set -o pipefail
+          sherlock "$USERNAME" --timeout 10 --print-found 2>&1 | tee resultado-sherlock.txt || true
+          if [ ! -s resultado-sherlock.txt ]; then
+            echo "Sherlock nao retornou texto para esse nome de usuario." | tee resultado-sherlock.txt
+          fi
+          echo "----- RESULTADO SALVO EM resultado-sherlock.txt -----"
+          cat resultado-sherlock.txt
 
       - name: Resumo com links encontrados
         if: always()
@@ -42,12 +49,17 @@ jobs:
             echo "## Sherlock: $USERNAME"
             echo ""
             if [ -s resultado-sherlock.txt ]; then
-              TOTAL=$(grep -c '^http' resultado-sherlock.txt || true)
-              echo "**$TOTAL perfil(is) encontrado(s):**"
-              echo ""
-              grep '^http' resultado-sherlock.txt | while read -r url; do echo "- $url"; done
+              URLS=$(grep -Eo 'https?://[^[:space:]]+' resultado-sherlock.txt | sed 's/[),.;]$//' | sort -u || true)
+              if [ -n "$URLS" ]; then
+                TOTAL=$(printf '%s\n' "$URLS" | wc -l | tr -d ' ')
+                echo "**$TOTAL link(s) encontrado(s):**"
+                echo ""
+                printf '%s\n' "$URLS" | while IFS= read -r url; do echo "- $url"; done
+              else
+                echo "A pesquisa foi executada, mas nenhum link foi identificado na saida."
+              fi
             else
-              echo "Nenhum perfil encontrado para esse nome de usuario."
+              echo "Nenhum resultado foi gerado."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -57,4 +69,4 @@ jobs:
         with:
           name: resultado-sherlock
           path: resultado-sherlock.txt
-          if-no-files-found: ignore
+          if-no-files-found: error
