@@ -1,0 +1,60 @@
+name: Sherlock - buscar nome de usuario
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "Nome de usuario para conferir (sem @)"
+        required: true
+        default: "detiillimichel-max"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  sherlock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Sherlock
+        run: pip install --upgrade sherlock-project
+
+      - name: Rodar Sherlock
+        env:
+          USERNAME: ${{ inputs.username }}
+        run: |
+          sherlock "$USERNAME" --timeout 10 --print-found --output resultado-sherlock.txt || true
+          echo "----- RESULTADO -----"
+          cat resultado-sherlock.txt || echo "Nenhum resultado encontrado."
+
+      - name: Resumo com links encontrados
+        if: always()
+        env:
+          USERNAME: ${{ inputs.username }}
+        run: |
+          {
+            echo "## Sherlock: $USERNAME"
+            echo ""
+            if [ -s resultado-sherlock.txt ]; then
+              TOTAL=$(grep -c '^http' resultado-sherlock.txt || true)
+              echo "**$TOTAL perfil(is) encontrado(s):**"
+              echo ""
+              grep '^http' resultado-sherlock.txt | while read -r url; do echo "- $url"; done
+            else
+              echo "Nenhum perfil encontrado para esse nome de usuario."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar resultado como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-sherlock
+          path: resultado-sherlock.txt
+          if-no-files-found: ignore
