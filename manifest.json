@@ -1,0 +1,14 @@
+{
+  "name": "Sherlock OSINT",
+  "short_name": "Sherlock",
+  "description": "Central móvel de pesquisa de nomes de usuário em fontes públicas.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
