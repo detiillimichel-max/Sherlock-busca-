@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="Sherlock OSINT — central de pesquisa de nomes de usuário em fontes públicas.">
+  <title>Sherlock OSINT</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Sherlock OSINT início">
+        <span class="brand-mark">⌕</span>
+        <span><strong>SHERLOCK</strong><small>OPEN SOURCE INTELLIGENCE</small></span>
+      </a>
+      <span class="version">PWA · BETA</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span class="pulse"></span> CENTRAL DE PESQUISA</div>
+        <h1>Encontre presença<br><span>em fontes públicas.</span></h1>
+        <p class="hero-copy">Pesquise nomes de usuário em plataformas públicas usando o motor Sherlock.</p>
+      </section>
+
+      <section class="search-card" aria-labelledby="search-title">
+        <div class="section-heading">
+          <div>
+            <span class="step-label">01 / PESQUISA</span>
+            <h2 id="search-title">Nome de usuário</h2>
+          </div>
+          <span class="engine-status"><i></i> Motor disponível</span>
+        </div>
+        <form id="search-form">
+          <label for="username">USUÁRIO PARA PESQUISAR</label>
+          <div class="input-wrap"><span aria-hidden="true">@</span><input id="username" name="username" maxlength="39" autocomplete="off" spellcheck="false" value="detiillimichel-max" placeholder="ex.: nome_usuario" required></div>
+          <p class="hint">Digite sem o símbolo @. Use apenas um nome por pesquisa nesta versão.</p>
+          <button class="primary-button" type="submit"><span>Preparar pesquisa</span><b aria-hidden="true">↗</b></button>
+        </form>
+        <div class="notice" id="notice" role="status" aria-live="polite">
+          <span class="notice-icon">i</span>
+          <p>Esta interface ainda não dispara o workflow automaticamente. Por enquanto, ela prepara o nome e abre o GitHub Actions para execução manual.</p>
+        </div>
+      </section>
+
+      <section class="quick-grid" aria-label="Informações do motor">
+        <article class="mini-card"><span class="mini-icon">⌘</span><strong>400+</strong><small>plataformas suportadas pelo projeto, sujeitas à disponibilidade</small></article>
+        <article class="mini-card"><span class="mini-icon">⇩</span><strong>Relatórios</strong><small>Resultados em TXT e artefato ZIP pelo GitHub Actions</small></article>
+      </section>
+
+      <section class="history-card">
+        <div class="section-heading">
+          <div><span class="step-label">02 / ATIVIDADE LOCAL</span><h2>Pesquisas recentes</h2></div>
+          <button class="text-button" id="clear-history" type="button">Limpar</button>
+        </div>
+        <div id="history-list" class="history-list"><div class="empty-state">Suas pesquisas preparadas aparecerão aqui.</div></div>
+      </section>
+
+      <section class="workflow-card">
+        <div class="workflow-icon">↗</div>
+        <div><strong>Executar no GitHub Actions</strong><p>O motor continua no repositório original, sem alterações nesta interface.</p><a href="https://github.com/detiillimichel-max/Sherlock-busca-/actions" target="_blank" rel="noopener">Abrir Actions <span>↗</span></a></div>
+      </section>
+
+      <footer><span>SHERLOCK OSINT</span><span>Pesquisa responsável · Fontes públicas</span></footer>
+    </main>
+  </div>
+
+  <dialog id="run-dialog" class="run-dialog">
+    <div class="dialog-mark">↗</div>
+    <span class="step-label">PESQUISA PREPARADA</span>
+    <h2>Pronto para executar</h2>
+    <p>Nome de usuário: <strong id="prepared-username"></strong></p>
+    <ol>
+      <li>O GitHub Actions será aberto em outra página.</li>
+      <li>Escolha <strong>Sherlock - buscar nome de usuario</strong>.</li>
+      <li>Toque em <strong>Run workflow</strong> e confirme o usuário.</li>
+    </ol>
+    <div class="dialog-actions"><button id="cancel-dialog" class="secondary-button" type="button">Voltar</button><a id="open-actions" class="primary-button link-button" href="https://github.com/detiillimichel-max/Sherlock-busca-/actions" target="_blank" rel="noopener">Abrir Actions ↗</a></div>
+  </dialog>
+  <script src="./app.js" defer></script>
+</body>
+</html>
